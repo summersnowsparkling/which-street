@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>这是哪条街 Which Street</title>
+<meta name="theme-color" content="#cfe5ea">
+<meta property="og:title" content="这是哪条街 Which Street?">
+<meta property="og:description" content="Guess the street and city from a photo someone took on a walk.">
+<meta property="og:image" content="https://summersnowsparkling.github.io/which-street/img/share.jpg">
+<meta property="og:url" content="https://summersnowsparkling.github.io/which-street/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/lane.webp">
 <meta name="description" content="Guess the street and city from a stranger's photo, then add one from your own walk.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23bf4a35'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff'%3E街%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="A street photo guessing game. Players add a photo taken on a walk, and others start from a close-up, step back for a wider view, and guess the street and city for points. Fresh watercolour look: a quiet lane under green leaves, with three drawn practice rounds. Similar to GeoGuessr.">
@@ -24,28 +33,58 @@ button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 input[type=text]{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:17px}
 label{display:block;font-weight:600}label input{margin-top:4px;font-weight:400}
-.wrap{max-width:1120px;margin:auto;padding:28px max(5vw,16px) 56px}
+.wrap{max-width:1120px;margin:auto;padding:28px max(5vw,16px,env(safe-area-inset-right)) max(56px,env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left))}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .soft{color:var(--soft)}.small{font-size:15px}
 /* hero */
 .hero{position:relative;height:clamp(430px,58vw,600px);overflow:hidden;background:#d3e8ea}
-.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 100%}
 .name{position:absolute;left:0;right:0;top:clamp(26px,4vw,44px);display:flex;justify-content:center;align-items:flex-start;gap:12px}
 .name h1{font:400 clamp(46px,7vw,68px)/1.05 var(--title);letter-spacing:.06em;text-align:center}
 .name h1 span{display:block;font:600 clamp(20px,2.6vw,25px)/1.5 var(--text);letter-spacing:.02em}
 .seal{flex:none;margin-top:8px;padding:5px 5px 6px;border-radius:5px;background:var(--red);color:#fff;font:400 19px/1.1 var(--title);writing-mode:vertical-rl;letter-spacing:.08em}
-.walk{background:var(--leaf)}
-.walk .wrap{padding-block:20px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
-.walk b{display:block;font:400 26px/1.3 var(--title)}
-@media(max-width:640px){.walk .wrap{grid-template-columns:minmax(0,1fr)}.walk .btn,.walk .row{width:100%}.walk .btn{flex:1}}
+.start{background:var(--leaf)}
+.start .wrap{padding-block:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center}
+.start p{font:400 26px/1.3 var(--title);text-wrap:balance}
+@media(max-width:640px){.start .wrap{grid-template-columns:minmax(0,1fr)}.start .row>button{flex:1 1 150px}}
+.how{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.how svg{width:52px;height:52px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr);gap:14px}}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center;padding:22px 24px;margin:0 0 40px;background:var(--leaf);border-radius:12px}
+.idea b{display:block;font:400 26px/1.3 var(--title)}
+@media(max-width:640px){.idea{grid-template-columns:minmax(0,1fr)}.idea .row{margin-left:-8px}}
+/* press, wait, done */
+button,.btn,.shot{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s ease-out,background-color .16s,box-shadow .16s}
+button:active:not(:disabled),.btn:active{transform:scale(.97)}
+@media(hover:hover){button:hover:not(:disabled):not(.link):not(.alt):not(.shot),.btn:hover:not(.alt){background:#a93e2b}.alt:hover:not(:disabled){background:var(--leaf)!important}.shot:hover{transform:translateY(-3px)}}
+[aria-busy=true]::before{content:"";width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.ghost{background:#fff;border-radius:3px;padding:8px 8px 52px}.ghost i{display:block;aspect-ratio:1;background:#e3ece5}
+.view{background:#dbe7e2}.view img.wait,.shot img.wait{opacity:0}.view img,.shot img{opacity:1}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;visibility:hidden;max-width:calc(100vw - 32px);width:max-content;padding:13px 20px;border-radius:26px;background:var(--ink);color:#fff;z-index:20;transition:opacity .25s,transform .25s,visibility .25s}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.err{display:block;color:#a8361f;font-size:15px;font-weight:600}.err:empty{display:none}
+[aria-invalid=true]{border-color:var(--red)!important}
+/* playing */
+.meter{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.dots{display:flex;gap:7px;justify-content:flex-end;margin-bottom:6px}.dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--red)}.dots i.on{background:var(--red)}
+.zoomed{position:absolute;left:10px;bottom:10px;background:rgba(255,255,251,.93);border-radius:14px;padding:3px 12px;font-size:14px;font-weight:600}
+.ok input{border-color:var(--good,#2f7a55);background:#eef7ee}
+.ans{position:relative;padding-inline:52px}.stampd{position:absolute;right:4px;top:-34px;width:56px;height:56px;display:grid;place-items:center;border:3px solid var(--red);border-radius:9px;color:var(--red);background:rgba(255,255,251,.9);font:400 22px/1.05 var(--title);text-align:center;transform:rotate(9deg)}
+.fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}.fall i{position:absolute;top:-30px;width:18px;height:11px;border-radius:90% 0;opacity:.9}
+@media(prefers-reduced-motion:no-preference){.stampd.go{animation:stamp .42s .25s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(2.1)}}
+.fall i{animation:fall var(--d) var(--w) cubic-bezier(.3,.2,.6,1) forwards}@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+main:not([hidden]){animation:in .28s ease-out}@keyframes in{from{opacity:0}}}
+@media(max-width:760px){#game{padding-top:12px}#game h2{font-size:27px}#game .play{margin-top:8px;gap:14px}#guess{gap:12px}#game .pot{font-size:40px}}
 /* photos */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:16px 0 36px}
 .shot{display:block;padding:8px 8px 10px;background:#fff;color:var(--ink);border-radius:3px;text-align:left;font-weight:600;box-shadow:0 1px 2px rgba(36,68,63,.18),0 6px 16px rgba(36,68,63,.1)}
 .shot .crop{display:block;aspect-ratio:1;overflow:hidden;background:#dbe7e2;margin-bottom:8px}
-.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot img{transition:opacity .3s;width:100%;height:100%;object-fit:cover;display:block}
 .shot small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .view{position:relative;margin:0 auto;overflow:hidden;background:#dbe7e2;border:8px solid #fff;border-radius:3px;box-shadow:0 1px 2px rgba(36,68,63,.18),0 8px 22px rgba(36,68,63,.12);width:100%}
-.view img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.view img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .3s}
 .play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr);gap:18px}}
 .stack{display:grid;gap:16px}
@@ -64,7 +103,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 input[type=file]:focus-visible+*{outline:3px solid var(--ink)}
 label.btn:focus-within{outline:3px solid currentColor;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.fall{display:none}}
 dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32px));background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(36,68,63,.45)}
 .rev{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin:16px 0 36px}.rev img{width:100%;max-height:320px;object-fit:contain;background:#dbe7e2;display:block;margin-bottom:8px}
 </style>
@@ -72,18 +111,24 @@ dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32p
 <body>
 <main id="home">
   <div class="hero">
-    <svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="scene"></svg>
+    <img src="img/lane.webp" alt="" fetchpriority="high">
     <div class="name"><h1>这是哪条街<span>Which Street?</span></h1><span class="seal" aria-hidden="true">街拍</span></div>
   </div>
-  <div class="walk"><div class="wrap">
-    <p>On your next walk, look for<b id="prompt"></b></p>
-    <div class="row"><button id="toAdd" hidden>Add a street photo</button><button class="link" id="another">Another idea</button></div>
+  <div class="start"><div class="wrap">
+    <p>Someone took a photo on a walk. Can you tell where?</p>
+    <div class="row"><button id="go">Start guessing</button><button class="alt" id="toAdd">Add a photo</button></div>
   </div></div>
   <div class="wrap">
+    <ol class="how" id="how" hidden>
+      <li><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M8 38V12h30v9M8 38h14M14 32l7-9 5 6"/><circle cx="33" cy="32" r="9"/><path d="M40 39l7 7"/></svg><span><b>Look closely.</b> You start with a close-up.</span></li>
+      <li><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M7 17V8h9M45 17V8h-9M7 35v9h9M45 35v9h-9"/><path d="M18 32l6-8 4 5 3-3 4 6z"/></svg><span><b>Step back if you're stuck.</b> Seeing more costs points.</span></li>
+      <li><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 6v40M20 46h12M12 12h27l6 6-6 6H12z"/></svg><span><b>Name the street and city.</b> You have three guesses.</span></li>
+    </ol>
     <section id="revBox" hidden><h2>Waiting for your OK</h2><p class="soft">Nobody else can find these in the game yet.</p><div class="rev" id="rev"></div></section>
     <section id="mineBox" hidden><h2>Yours</h2><div class="grid" id="mine"></div></section>
-    <section id="othersBox" hidden><h2>Guess where these are</h2><div class="grid" id="others"></div></section>
-    <section><h2 id="pracTitle">Warm up with a drawing</h2><p class="soft" id="note">Three famous streets to practise on.</p><div class="grid" id="prac"></div></section>
+    <section id="othersBox" hidden><h2>Guess where these are</h2><p class="soft" id="tally"></p><div class="grid" id="others"></div></section>
+    <section><h2 id="pracTitle" tabindex="-1">Warm up with a drawing</h2><p class="soft" id="note">Three famous streets to practise on.</p><div class="grid" id="prac"></div></section>
+    <div class="idea"><p>On your next walk, look for<b id="prompt"></b></p><div class="row"><button class="link" id="another" type="button">Another idea</button></div></div>
     <section id="boardBox" hidden><h2>Best guessers</h2><ol class="list" id="board"></ol></section>
     <p class="small soft" id="you" hidden style="margin-top:28px"></p>
   </div>
@@ -94,7 +139,8 @@ dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32p
   <h2 tabindex="-1">Add a street photo</h2>
   <div class="play">
     <div class="stack">
-      <div class="view pick" id="pick" hidden><img id="preview" alt="Your photo"><div class="ring" id="ring"></div></div>
+      <div class="view pick" id="pick" tabindex="0" role="application" aria-label="Close-up position. Use the arrow keys to move it." hidden><img id="preview" alt="Your photo"><div class="ring" id="ring"></div></div>
+      <p class="err" id="ePhoto" role="alert"></p>
       <p id="pickHelp" class="small" hidden>Tap the photo to choose the close-up people see first.</p>
       <div class="row">
         <label class="btn"><input type="file" id="cam" accept="image/*" capture="environment">Take a photo</label>
@@ -105,8 +151,8 @@ dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32p
       <p class="small soft" id="wait">New photos are checked before they appear in the game.</p>
     </div>
     <form class="stack" id="form" autocomplete="off">
-      <label>Street<input type="text" id="aStreet" maxlength="120" required></label>
-      <label>City<input type="text" id="aCity" maxlength="80" required></label>
+      <label>Street<input type="text" id="aStreet" maxlength="120" enterkeyhint="next" autocapitalize="words" aria-describedby="eStreet"><span class="err" id="eStreet"></span></label>
+      <label>City<input type="text" id="aCity" maxlength="80" enterkeyhint="next" autocapitalize="words" aria-describedby="eCity"><span class="err" id="eCity"></span></label>
       <p class="small soft">If a place has two names, put a slash between them: Nanjing Road / 南京路</p>
       <label>A clue, if you like<input type="text" id="aClue" maxlength="140"></label>
       <fieldset id="when"><legend>When can other people see it?</legend>
@@ -123,20 +169,20 @@ dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32p
   <button class="link" data-home>Back</button>
   <h2 tabindex="-1" id="gTitle">Which street is this?</h2>
   <div class="play">
-    <div class="view" id="view"><img id="photo" alt=""></div>
+    <div class="view" id="view"><img id="photo" alt=""><span class="zoomed" id="zoomed"></span></div>
     <div>
       <form class="stack" id="guess" autocomplete="off">
-        <div class="row" style="justify-content:space-between"><p><span class="pot" id="pot">100</span> points left</p><p class="soft" id="tries"></p></div>
+        <div class="meter"><p><span class="pot" id="pot">100</span> points left</p><div><div class="dots" id="dots" aria-hidden="true"></div><p class="soft small" id="tries"></p></div></div>
         <div class="row"><button type="button" class="alt" id="back">Step back (−20)</button><button type="button" class="alt" id="clue">Get a clue (−10)</button></div>
         <p id="clueText" hidden></p>
-                <label>Street<input type="text" id="gStreet" maxlength="120"></label>
-        <label>City<input type="text" id="gCity" maxlength="80"></label>
-        <div class="row"><button>Guess</button><button type="button" class="link" id="giveUp">Show me the answer</button></div>
+                <label id="lStreet"><span id="tStreet">Street</span><input type="text" id="gStreet" maxlength="120" enterkeyhint="next" autocapitalize="words"></label>
+        <label id="lCity"><span id="tCity">City</span><input type="text" id="gCity" maxlength="80" enterkeyhint="go" autocapitalize="words"></label>
         <p class="msg" id="gMsg" role="status"></p>
+        <div class="row"><button id="doGuess">Guess</button><button type="button" class="link" id="giveUp">Show me the answer</button></div>
       </form>
       <div class="stack" id="result" hidden>
         <p id="rScore"></p>
-        <div class="ans"><b id="rStreet"></b><span id="rCity"></span></div>
+        <div class="ans"><span class="stampd" id="stampd" aria-hidden="true" hidden></span><b id="rStreet"></b><span id="rCity"></span></div>
         <p id="rNote" class="soft"></p>
         <div class="row" id="rBtns"></div>
         <p class="msg" id="rMsg" role="status"></p>
@@ -146,8 +192,10 @@ dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32p
   </div>
 </main>
 
-<dialog id="hello"><form class="stack" id="helloForm" autocomplete="off">
-  <h2>What should we call you?</h2>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="hello" aria-labelledby="helloT"><form class="stack" id="helloForm" autocomplete="off">
+  <h2 id="helloT">What should we call you?</h2>
   <label>Nickname<input type="text" id="nick" maxlength="24" required></label>
   <p class="small soft">Everyone who plays can see it, so don't use your full name.</p>
   <div class="row"><button>Start</button><button type="button" class="link" id="helloNo">Not now</button></div>
@@ -159,72 +207,17 @@ dialog{border:0;border-radius:12px;padding:26px;width:min(400px,calc(100vw - 32p
 {
 const $=id=>document.getElementById(id);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const svgUrl=s=>'data:image/svg+xml,'+encodeURIComponent(s);
-const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+/* a spinner while f runs, and no second press */
+const during=async(b,f)=>{if(b.getAttribute('aria-busy')==='true')return;b.setAttribute('aria-busy','true');b.disabled=true;try{return await f()}finally{b.removeAttribute('aria-busy');b.disabled=false}};
+let toastT;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),4500)};
+const fade=(i,url)=>{i.classList.add('wait');i.onload=i.onerror=()=>i.classList.remove('wait');i.src=url};
 
-/* ---------- drawings ---------- */
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const GREEN=['#a9cfa4','#86b98c','#c6dfa9','#6ea583','#d8e9b8'];
-const leaves=(cx,cy,w,h,n,r=24)=>times(n,()=>{const a=rnd()*6.283,d=Math.sqrt(rnd()),x=cx+Math.cos(a)*d*w,y=cy+Math.sin(a)*d*h,k=r*(.5+rnd()*.8);return `<ellipse cx="${x|0}" cy="${y|0}" rx="${k|0}" ry="${k*.72|0}" transform="rotate(${rnd()*90-45|0} ${x|0} ${y|0})" fill="${GREEN[rnd()*5|0]}" opacity="${(.5+rnd()*.4).toFixed(2)}"/>`});
-const pot=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-17-24h34l-5 26h-24z" fill="#cf8f72"/><path d="M5-24h12l-5 26H4z" fill="#b57459"/>${leaves(0,-42,20,18,13,11)}${times(4,i=>`<circle cx="${i*10-15}" cy="${-46-(i%2)*12}" r="4.5" fill="${i%2?'#f3b6b0':'#fff'}"/>`)}</g>`;
-$('scene').innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0e8"/><stop offset=".62" stop-color="#f5f7ea"/></linearGradient>
-<filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="bl"><feGaussianBlur stdDeviation="16"/></filter></defs>
-<rect width="1200" height="640" fill="url(#sk)"/>
-<g filter="url(#bl)" fill="#fff"><ellipse cx="330" cy="150" rx="170" ry="34"/><ellipse cx="900" cy="110" rx="190" ry="30"/><ellipse cx="640" cy="215" rx="210" ry="30"/></g>
-<g filter="url(#wc)">
-<path d="M330 372q90-92 190-52 80-76 180-20 70-40 170 40v80H330z" fill="#b9d6d2"/><path d="M400 390q100-60 200-26 90-50 220 16v50H400z" fill="#9fc7b6"/>
-<path d="M470 350h92v72h-92z" fill="#fbf8ee"/><path d="M458 352l24-26h70l22 26z" fill="#8aa5ab"/><path d="M640 356h100v66H640z" fill="#f6efdf"/><path d="M628 358l24-24h78l24 24z" fill="#9db3b3"/><path d="M490 372h18v22h-18zM526 372h18v22h-18zM664 376h20v22h-20zM702 376h18v22h-18z" fill="#a9c9cf"/>
-${leaves(604,370,44,38,34,15)}
-<path d="M-20 640V600L440 418H760L1220 600v40z" fill="#efe9d9"/>
-<path d="M600 418L420 640h22L604 418zM606 418l170 222h-22L602 418z" fill="#e0d8c4"/><path d="M400 434h402l30 12H370zM300 474h602l50 20H250zM140 538h922l70 28H70z" fill="#e3dbc8" opacity=".75"/>
-<path d="M-20 130L440 300V424L-20 606z" fill="#fdfbf3"/><path d="M-20 520L440 394v30L-20 606z" fill="#dfe7dc"/>
-<path d="M-20 60L464 284v24L-20 148z" fill="#7d9ba3"/><path d="M-20 130L464 300v10L-20 154z" fill="#5f7f88"/>${times(11,i=>`<path d="M${i*44-16} ${64+i*20}l8 ${82-i*6}" stroke="#a9c0c4" stroke-width="3"/>`)}
-<path d="M286 304l62 20v80l-62 24z" fill="#8fbcc0"/><path d="M294 316l22 7v84l-22 8zM322 325l20 6v68l-20 8z" fill="#cfe5e4"/>
-<path d="M378 334l36 11v84l-36 13z" fill="#b98a66"/><path d="M384 343l24 8v72l-24 9z" fill="#d3a981"/>
-<path d="M120 262l92 26v110l-92 32z" fill="#8fbcc0"/><path d="M130 276l32 9v112l-32 11zM172 289l30 9v88l-30 11z" fill="#cfe5e4"/>
-<path d="M1220 250L760 352v72l460 182z" fill="#f6f0e1"/><path d="M1220 510L760 402v22l460 182z" fill="#dcdfcf"/><path d="M1220 232L752 342v16l468-88z" fill="#7d9ba3"/>
-${leaves(985,262,215,74,120,30)}${leaves(812,340,56,34,36,17)}
-${pot(300,462,1)}${pot(352,444,.8)}${pot(232,494,1.25)}
-<g fill="none" stroke="#3f6a6b" stroke-width="5"><circle cx="826" cy="488" r="29"/><circle cx="908" cy="506" r="30"/><path d="M826 488l24-42 40 8-26 44zM850 446l14 52M890 454l18 52M886 440l22-2M842 440h20"/></g><path d="M884 440l34 4-4 24-28-4z" fill="#d3a981"/>
-<path d="M430 600q80-30 190-22 120-20 240 14-60 28-190 22-140 14-240-14z" fill="#a9c6bd" opacity=".45"/>
-<g><path d="M612 556l-4 44h14l4-44zM644 556l2 44h14l-3-44z" fill="#efc3a4"/><path d="M604 598h20v9h-22zM644 598h18l3 9h-21z" fill="#bf4a35"/>
-<path d="M616 462q20-12 40 0l26 96q-46 18-92 0z" fill="#fff"/><path d="M650 460l6 2 26 96q-14 6-26 7z" fill="#c9dfe3"/><path d="M611 482q24 9 50 0l4 12q-28 9-57 0z" fill="#8fbcc0"/>
-<path d="M618 466l-22 6-4-34 18-24 8 5-12 22 5 16zM654 466l20 6 6-34-16-24-8 5 11 22-5 16z" fill="#f3cbae"/>
-<path d="M612 408q24-16 48 0l5 50q-28 14-58 0z" fill="#5b4336"/><ellipse cx="636" cy="410" rx="42" ry="11" fill="#e9cf95"/><path d="M614 408q2-28 22-28t23 28z" fill="#f2dda9"/><path d="M613 402q23 8 46 0v7q-23 8-46 0z" fill="#bf4a35"/></g>
-<g><path d="M482 588q-4-32 14-36l-2-16 9 7h9l8-7v18q-2 6-6 8 14 12 9 26z" fill="#fffdf6"/><path d="M498 552l-4-16 9 7h9q-8 4-14 9zM484 580q0-14 9-20 7 14 0 28h-11z" fill="#e2a86f"/><path d="M523 586q24 2 18-22" fill="none" stroke="#e2a86f" stroke-width="7" stroke-linecap="round"/></g>
-${leaves(110,34,240,66,95,32)}${leaves(1110,30,210,86,95,32)}${leaves(330,8,120,24,30,22)}
-</g>`;
-
-const S=(b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">${b}<rect width="800" height="800" fill="#fdf9e6" opacity=".26"/></svg>`;
-const tree=(x,y,r,a,b)=>`<rect x="${x-r*.09}" y="${y}" width="${r*.18}" height="${r*1.5}" fill="#5b3b3a"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a}"/><path d="M${x+r*.2} ${y-r*.98}a${r} ${r} 0 0 1 0 ${r*1.96}a${r*1.5} ${r*1.5} 0 0 0 0-${r*1.96}" fill="${b}"/>`;
-const man=(x,c,d,h)=>`<g transform="translate(${x} 470)"><ellipse cx="6" cy="152" rx="46" ry="6" fill="#2b2f38" opacity=".35"/><path d="M-6 70L-34 150h15L4 92l22 58h15L16 70z" fill="${d}"/><path d="M-16 4q18-12 34 0l4 74h-42z" fill="${c}"/><path d="M-14 10l-18 50 8 4 16-34zM16 10l20 48-8 5-14-32z" fill="${c}"/><circle cy="-18" cx="2" r="15" fill="#e8b48f"/><path d="M-15-14q-4-26 18-24 20 0 15 24l-6-8q-10-6-14-6-8 2-13 14z" fill="${h}"/></g>`;
+/* ---------- practice drawings ---------- */
 const PRACTICE=[
-{id:'p-abbey',street:'Abbey Road',city:'London',also:{street:'艾比路/阿比路',city:'伦敦'},clue:'Four famous musicians walked across here in 1969.',fx:.33,fy:.66,note:'The zebra crossing on the cover of the Beatles album of the same name.',
- svg:S(`<rect width="800" height="800" fill="#9fd0ee"/><path d="M0 430L330 330H470L800 430V800H0z" fill="#9aa8aa"/><path d="M0 330h330v20L0 470zM800 330H470v20l330 120z" fill="#c9c2b6"/>
- <rect x="560" y="250" width="240" height="110" fill="#cf8f72"/><path d="M550 250h260l-30-50H590z" fill="#7d9ba3"/>${times(4,i=>`<rect x="${585+i*52}" y="276" width="26" height="42" fill="#fff"/>`)}
- ${tree(60,190,130,'#86b98c','#6ea583')}${tree(230,230,92,'#a9cf9f','#8bbb8c')}${tree(345,265,54,'#c0dda9','#a3cb98')}${tree(455,268,50,'#c0dda9','#a3cb98')}${tree(560,215,84,'#a9cf9f','#8bbb8c')}${tree(750,170,120,'#86b98c','#6ea583')}
- <path d="M396 352h8l10 100h-28z" fill="#fff" opacity=".7"/>
- <g><path d="M96 440q4-44 50-46 48 0 54 46l12 6v36H84v-36z" fill="#f6f2e4"/><path d="M110 438q4-30 34-30v30zM150 408q32 0 36 30h-36z" fill="#53708a"/><circle cx="108" cy="482" r="14" fill="#262a33"/><circle cx="188" cy="482" r="14" fill="#262a33"/></g>
- ${times(9,i=>`<path d="M${20+i*88} 580h50l${(i-4)*8} 90h-62z" fill="#fff"/>`)}
- <g><rect x="700" y="380" width="9" height="210" fill="#222"/>${times(5,i=>`<rect x="700" y="${400+i*40}" width="9" height="20" fill="#fff"/>`)}<circle cx="704" cy="372" r="18" fill="#ffab2e"/></g>
- ${man(190,'#fafafa','#fafafa','#7a4a2c')}${man(320,'#23242b','#23242b','#2b1c18')}${man(450,'#4d5566','#4d5566','#33211a')}${man(580,'#3f6ea8','#3f6ea8','#2b1c18')}`)},
-{id:'p-lombard',street:'Lombard Street',city:'San Francisco',also:{street:'九曲花街/伦巴底街',city:'旧金山/三藩市/SF'},clue:'Eight tight bends, one steep hill, and fog most mornings.',fx:.6,fy:.72,note:'Often called the most crooked street in the world.',
- svg:S(`<rect width="800" height="800" fill="#f8d3b0"/><path d="M0 190q200-60 400-10t400-20v120H0z" fill="#fff" opacity=".6"/>
- <path d="M0 800V330L230 220H570L800 330V800z" fill="#a5cd9c"/>
- ${[[0,170,190,'#f3e2c0','#c96a4a'],[190,120,190,'#e7a5a0','#8a4f5f'],[500,130,190,'#bcd0e4','#4d6a92'],[630,150,170,'#f6efe2','#cf8f72']].map(([x,w,y,c,r])=>`<rect x="${x}" y="${y}" width="${w}" height="170" fill="${c}"/><path d="M${x-6} ${y}h${w+12}l-14-26H${x+8}z" fill="${r}"/>${times(4,i=>`<rect x="${x+w*(i%2?.58:.16)}" y="${y+20+(i>1?66:0)}" width="${w*.26}" height="42" fill="#5b7488"/>`)}`).join('')}
- <path d="M400 236C520 250 520 290 400 300S250 350 400 372 600 430 400 456 180 530 400 560 670 650 400 690 120 770 210 830" fill="none" stroke="#a9705c" stroke-width="62" stroke-linecap="round"/>
- <path d="M400 236C520 250 520 290 400 300S250 350 400 372 600 430 400 456 180 530 400 560 670 650 400 690 120 770 210 830" fill="none" stroke="#d99a80" stroke-width="50" stroke-linecap="round"/>
- ${[[330,262],[500,338],[290,412],[520,505],[260,622],[460,628],[560,745],[90,560],[700,560],[120,690],[690,720]].map(([x,y],i)=>times(7,k=>`<circle cx="${x+(k%4)*19-28}" cy="${y+(k>3?15:0)}" r="${11+i*.5}" fill="${['#ee9fb0','#fff','#b7a5d6','#f7c3c6'][(k+i)%4]}"/>`)).join('')}
- <g transform="translate(520 590)"><rect x="-6" y="0" width="92" height="38" rx="10" fill="#2e6fd0"/><path d="M10 2l12-24h38l14 24z" fill="#c9e2f5"/><circle cx="14" cy="38" r="11" fill="#22252d"/><circle cx="68" cy="38" r="11" fill="#22252d"/></g>`)},
-{id:'p-champs',street:'Champs-Élysées',city:'Paris',also:{street:'香榭丽舍大街/香榭丽舍',city:'巴黎'},clue:'A bicycle race finishes here most summers.',fx:.5,fy:.36,note:'With the Arc de Triomphe at the top of the avenue.',
- svg:S(`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfe0"/><stop offset="1" stop-color="#fbe3cf"/></linearGradient></defs><rect width="800" height="800" fill="url(#s)"/>
- <path d="M0 800V560l300-170h200l300 170v240z" fill="#94a3ab"/><path d="M0 560l300-170v-30L0 470zM800 560L500 390v-30l300 110z" fill="#d8c3b0"/>
- <path d="M0 120l250 200v80L0 520zM800 120L550 320v80l250 120z" fill="#eadcc6"/>${times(5,i=>`<path d="M${i*46+8} ${190+i*34}l24 18v50l-24-10zM${792-i*46} ${190+i*34}l-24 18v50l24-10z" fill="#ffe08a"/>`)}
- <g><path d="M290 190h220v210h-66V310q-44-62-88 0v90h-66z" fill="#f4e0c0"/><path d="M480 190h30v210h-30z" fill="#d3b28f"/><rect x="278" y="176" width="244" height="22" fill="#fff0d4"/><rect x="292" y="150" width="216" height="28" fill="#e8cda6"/><rect x="284" y="236" width="232" height="10" fill="#d3b28f"/><rect x="302" y="282" width="38" height="60" fill="#d3b28f"/><rect x="460" y="282" width="38" height="60" fill="#b8936f"/></g>
- ${[[60,430,100],[170,420,66],[242,410,40],[740,430,100],[630,420,66],[558,410,40]].map(([x,y,r])=>tree(x,y,r,'#86b98c','#6ea583')).join('')}
- <path d="M396 400h8l14 400h-36z" fill="#fff" opacity=".75"/>
- ${times(9,i=>{const t=i/8,y=410+t*350,a=360-t*190,b=440+t*190,r=4+t*13;return `<circle cx="${a}" cy="${y}" r="${r}" fill="#d9705c"/><circle cx="${a-r*3}" cy="${y}" r="${r}" fill="#d9705c"/><circle cx="${b}" cy="${y}" r="${r}" fill="#fff3c4"/><circle cx="${b+r*3}" cy="${y}" r="${r}" fill="#fff3c4"/>`})}`)}
-].map(p=>({...p,url:svgUrl(p.svg),w:800,h:800,practice:true}));
+{id:'p-abbey',street:'Abbey Road',city:'London',also:{street:'艾比路/阿比路',city:'伦敦'},clue:'Four famous musicians walked across here in 1969.',fx:.33,fy:.66,note:'The zebra crossing on the cover of the Beatles album of the same name.',url:'img/abbey.webp'},
+{id:'p-lombard',street:'Lombard Street',city:'San Francisco',also:{street:'九曲花街/伦巴底街',city:'旧金山/三藩市/SF'},clue:'Eight tight bends, one steep hill, and fog most mornings.',fx:.6,fy:.72,note:'Often called the most crooked street in the world.',url:'img/lombard.webp'},
+{id:'p-champs',street:'Champs-Élysées',city:'Paris',also:{street:'香榭丽舍大街/香榭丽舍',city:'巴黎'},clue:'A bicycle race finishes here most summers.',fx:.5,fy:.36,note:'With the Arc de Triomphe at the top of the avenue.',url:'img/champs.webp'}
+].map(p=>({...p,w:1400,h:1400,practice:true}));
 
 /* ---------- walk ideas ---------- */
 const IDEAS=["a door you'd like to open","something red","a cat, or a place a cat would choose","a sign that makes you smile","the oldest thing on the street","a reflection in a window","a tree growing where it shouldn't","somewhere that smells good","a colour you haven't seen today","a quiet corner","shadows that make a shape","a light that's just come on"];
@@ -255,10 +248,13 @@ const say=(e,d)=>SAY[e?.message]||d||"That didn't go through. Check your connect
 async function rpc(fn,args={}){
   const q=await fetch(`${API}/rest/v1/rpc/ws_${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({token,...args})});
   const t=await q.text(),v=t?JSON.parse(t):null;if(!q.ok)throw new Error(v?.message||'failed');return v}
+let loaded=false;
 async function refresh(){
   try{const h=await rpc('home');me=h.me;mine=h.mine.map(p=>({...p,mine:true}));photos=h.photos;boardRows=h.board;review=h.review||[];$('note').textContent='Three famous streets to practise on.'}
   catch{$('note').textContent="Other people's photos can't be loaded right now. The drawings still work."}
-  home()}
+  loaded=true;home()}
+/* the first visit shows empty frames until the photos arrive */
+$('othersBox').hidden=false;$('others').replaceChildren(...[1,2,3].map(()=>el('div',{className:'ghost'},el('i'))));
 /* asks for a nickname the first time; resolves false if the person says not now */
 function join(rename){return new Promise(ok=>{
   if(me&&!rename)return ok(true);
@@ -275,36 +271,47 @@ const store={
 const src=p=>p.url||`${API}/storage/v1/object/public/street-photos/${encodeURIComponent(p.path)}`;
 /* ---------- home ---------- */
 const recent=(a,b)=>String(b.at).localeCompare(String(a.at));
+const shown=new Set();
 function shot(p,line){
-  const i=el('img',{src:src(p),alt:p.mine?'Your photo':'Close-up of a street',loading:'lazy'});
+  const i=el('img',{loading:'lazy',alt:p.mine?'Your photo':'Close-up of a street'});
   const o=(p.fx??.5)*100+'% '+(p.fy??.5)*100+'%';i.style.objectPosition=o;
   if(!p.mine&&!p.done&&!(p.id in done)){i.style.transformOrigin=o;i.style.transform='scale(3)'}
+  shown.has(src(p))?i.src=src(p):fade(i,src(p));shown.add(src(p));
   const b=el('button',{className:'shot',type:'button'},el('span',{className:'crop'},i),line[0],el('small',{textContent:line[1]}));
   b.onclick=()=>open(p);return b}
 const WAIT={held:'Only you can see this',pending:'Waiting to be checked'};
 function home(){
-  $('mineBox').hidden=!mine.length;$('othersBox').hidden=!photos.length;$('boardBox').hidden=!boardRows.length;$('revBox').hidden=!review.length;
+  const seen=photos.filter(p=>p.done).length;$('how').hidden=!!me||PRACTICE.some(p=>p.id in done);
+  $('tally').textContent=photos.length?(seen?`${seen} of ${photos.length} found. ${photos.length===seen?'You\'ve seen them all. Come back for more.':'Keep going.'}`:`${photos.length} waiting for you.`):'';
+  $('mineBox').hidden=!mine.length;if(loaded)$('othersBox').hidden=!photos.length;else $('how').hidden=true;$('boardBox').hidden=!boardRows.length;$('revBox').hidden=!review.length;
   $('mine').replaceChildren(...mine.map(p=>shot(p,[p.street.split('/')[0].trim(),WAIT[p.status]||(p.guesses===1?'1 guess':p.guesses+' guesses')])));
-  $('others').replaceChildren(...photos.map(p=>shot(p,[p.done?p.score+' points':'Where is this?','From '+p.from])));
+  if(loaded)$('others').replaceChildren(...photos.map(p=>shot(p,[p.done?p.score+' points':'Where is this?','From '+p.from])));
   $('prac').replaceChildren(...PRACTICE.map(p=>shot(p,[p.id in done?p.street:'Where is this?',p.id in done?done[p.id]+' points':'Not tried yet'])));
   $('board').replaceChildren(...boardRows.map(b=>el('li',{},el('span',{textContent:b.name+(b.me?' (you)':'')}),el('b',{textContent:b.score}))));
   $('rev').replaceChildren(...review.map(p=>{
     const out=el('p',{className:'small'}),go=(t,a,c)=>{const b=el('button',{type:'button',className:c,textContent:t});b.onclick=async()=>{
       if(a==='block'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to block them';return}
-      b.disabled=true;try{await rpc('review',{photo:p.id,action:a});if(a!=='approve')sweep();refresh()}catch(e){b.disabled=false;out.textContent=say(e)}};return b};
+      during(b,async()=>{try{await rpc('review',{photo:p.id,action:a});if(a!=='approve')sweep();toast(a==='approve'?'It\'s in the game now.':a==='remove'?'Photo removed.':'Player blocked.');await refresh()}catch(e){out.textContent=say(e)}})};return b};
     return el('div',{},el('img',{src:src(p),alt:'Photo to check',loading:'lazy'}),el('b',{textContent:p.street+', '+p.city}),
       el('p',{className:'small soft',textContent:'From '+p.from+(p.clue?'. Clue: '+p.clue:'')+(p.reports?'. Reported '+p.reports+' times':'')}),
       el('div',{className:'row'},go('Show it','approve',''),go('Remove','remove','alt'),go('Block this player','block','link')),out)}));
   $('you').hidden=!me;if(me){const b=el('button',{type:'button',className:'link',textContent:'Change nickname'});b.onclick=async()=>{if(await join(true))refresh()};$('you').replaceChildren('Playing as '+me.name+'.',b)}
 }
-function show(id){for(const m of ['home','add','game'])$(m).hidden=m!==id;scrollTo(0,0);if(id!=='home')$(id).querySelector('h2').focus({preventScroll:true});else{home();refresh()}}
+const view=id=>{for(const m of ['home','add','game'])$(m).hidden=m!==id;scrollTo(0,id==='home'?homeY:0);if(id!=='home')$(id).querySelector('h2').focus({preventScroll:true});else{cur=null;home();refresh()}};
+let homeY=0;
+function show(id){const at=history.state?.v;if(!$('home').hidden)homeY=scrollY;
+  if(id==='home'&&at)return history.back();
+  if(id!=='home')history[at?'replaceState':'pushState']({v:id},'');
+  view(id)}
+addEventListener('popstate',()=>view('home'));
+if(history.state?.v)history.replaceState(null,'');
 
 /* ---------- playing ---------- */
 const ZOOM=[4.5,2.2,1];
 let cur=null,st=null;
-function frame(p){const v=$('view'),r=(p.w||1)/(p.h||1);v.style.aspectRatio=r;v.style.maxWidth=`calc(${r} * min(66vh,640px))`;
-  $('photo').src=src(p);$('photo').style.transformOrigin=(p.fx??.5)*100+'% '+(p.fy??.5)*100+'%'}
-const zoom=()=>$('photo').style.transform=`scale(${ZOOM[st.stage]})`;
+function frame(p){const v=$('view'),r=(p.w||1)/(p.h||1);v.style.aspectRatio=r;v.style.maxWidth=`calc(${r} * min(${innerWidth<760?46:66}vh,640px))`;
+  fade($('photo'),src(p));$('photo').style.transformOrigin=(p.fx??.5)*100+'% '+(p.fy??.5)*100+'%'}
+const zoom=()=>{$('photo').style.transform=`scale(${ZOOM[st.stage]})`;$('zoomed').textContent=['Close-up','A step back','The whole photo'][st.stage]};
 async function open(p){
   if(!p.practice&&!p.mine&&!await join())return;
   cur=p;st={stage:0,pot:100,tries:3,street:false,city:false,score:0};
@@ -315,18 +322,21 @@ async function open(p){
   for(const i of ['gStreet','gCity'])$(i).readOnly=false;
   $('clue').hidden=!p.clue;$('clue').disabled=false;$('clueText').hidden=true;$('gMsg').textContent='';zoom();draw();
   if(!p.practice)server('look')}
-function draw(){$('pot').textContent=st.pot;$('tries').textContent=st.tries===1?'Last guess':st.tries+' guesses left';$('back').disabled=st.stage===2}
+function draw(){$('pot').textContent=st.pot;$('tries').textContent=st.tries===1?'Last guess':st.tries+' guesses left';$('back').disabled=st.stage===2;
+  $('dots').replaceChildren(...[0,1,2].map(i=>el('i',{className:i<st.tries?'on':''})));
+  for(const [k,n] of [['street','Street'],['city','City']]){$('l'+n).classList.toggle('ok',st[k]);$('t'+n).textContent=st[k]?n+', found':n}}
 const SAID={street:'The street is right. Which city is it in?',city_close:'Right city, and very close on the street.',city:'Right city. Now the street.',close:'Very close. Check the spelling, or try a neighbour.',no:'Not this time. Step back for a wider look?'};
 /* real photos are judged on the server, so the answer isn't in the page */
 let busy=false;
+const BTN={guess:'doGuess',back:'back',clue:'clue',answer:'giveUp'};
 async function server(action,street='',city=''){
-  if(busy)return;busy=true;const p=cur;
+  if(busy)return;busy=true;const p=cur,b=$(BTN[action]);b?.setAttribute('aria-busy','true');
   try{const v=await rpc('play',{photo:p.id,action,street,city});if(cur!==p)return;
     st={stage:v.stage,pot:v.pot,tries:v.tries,street:v.street_ok,city:v.city_ok,score:v.score};
-    if(v.done||p.mine){Object.assign(p,{street:v.street,city:v.city,list:v.list,done:v.done});if(!p.mine)p.score=v.score;return reveal()}
+    const fresh=v.done&&action!=='look';if(v.done||p.mine){Object.assign(p,{street:v.street,city:v.city,list:v.list,done:v.done});if(!p.mine)p.score=v.score;return reveal(fresh)}
     $('clue').hidden=!v.has_clue;$('clue').disabled=!!v.clue;$('clueText').textContent=v.clue||'';$('clueText').hidden=!v.clue;
     $('gStreet').readOnly=st.street;$('gCity').readOnly=st.city;$('gMsg').textContent=SAID[v.said]||'';zoom();draw();
-  }catch(e){if(cur===p)$(p.mine?'rMsg':'gMsg').textContent=say(e)}finally{busy=false}}
+  }catch(e){if(cur===p)$(p.mine?'rMsg':'gMsg').textContent=say(e)}finally{busy=false;b?.removeAttribute('aria-busy')}}
 $('back').onclick=()=>{if(!cur.practice)return server('back');st.stage++;st.pot=Math.max(10,st.pot-20);zoom();draw()};
 $('clue').onclick=()=>{if(!cur.practice)return server('clue');st.pot=Math.max(10,st.pot-10);$('clue').disabled=true;$('clueText').textContent=cur.clue;$('clueText').hidden=false;draw()};
 const points=(s,c,pot)=>Math.round(pot*((s?.6:0)+(c?.4:0)));
@@ -341,27 +351,30 @@ $('guess').onsubmit=e=>{e.preventDefault();
   st.pot=Math.max(10,st.pot-15);draw();
   $('gMsg').textContent=SAID[s===2?'street':c===2?(s===1?'city_close':'city'):s===1||c===1?'close':'no']};
 $('giveUp').onclick=()=>cur.practice?finish():server('answer');
-function finish(){st.score=points(st.street,st.city,st.pot);done[cur.id]=st.score;local.set('ws-done',done);reveal()}
-function reveal(){
+function finish(){st.score=points(st.street,st.city,st.pot);done[cur.id]=st.score;local.set('ws-done',done);reveal(true)}
+function leaves(){const f=el('div',{className:'fall'});f.append(...Array.from({length:22},(_,i)=>{const l=el('i');l.style.cssText=`left:${Math.random()*100}%;background:${['#a9cfa4','#86b98c','#c6dfa9','#6ea583','#f3b6b0'][i%5]};--d:${1.6+Math.random()*1.3}s;--w:${Math.random()*.5}s;--x:${Math.random()*160-80}px;--r:${Math.random()*700-350}deg`;return l}));document.body.append(f);setTimeout(()=>f.remove(),3600)}
+function reveal(fresh){
   st.stage=2;zoom();$('guess').hidden=true;$('result').hidden=false;$('rMsg').textContent='';
   const own=cur.mine,x=st.score;
   $('gTitle').textContent=own?'Your photo':x>=80?'You know this street':x>0?(st.street?'You found the street':'You found the city'):'Now you know this one';
   $('photo').alt='The street: '+cur.street+', '+cur.city;
   $('rScore').replaceChildren(...own?[]:[el('span',{className:'pot',textContent:x}),' points']);
+  const won=!own&&x>0,full=won&&st.street&&st.city;$('stampd').hidden=!won;$('stampd').textContent=full?'答对':st.street?'街对':'城对';$('stampd').classList.toggle('go',!!fresh);if(fresh&&full)leaves();
+  if(fresh)$('gTitle').focus({preventScroll:true});if(fresh&&innerWidth<760)scrollTo({top:0});
   $('rStreet').textContent=cur.street;$('rCity').textContent=cur.city;
   $('rNote').textContent=cur.note||(cur.status==='held'?"Only you can see this. Put it up once you've left the street.":cur.status==='pending'?"It'll appear in the game once it's been checked.":'');
   $('rList').replaceChildren(...(cur.list||[]).map(g=>el('li',{},el('span',{textContent:g.name+(g.me?' (you)':'')}),el('b',{textContent:g.score}))));
   buttons()}
 function buttons(){
   const p=cur,B=(t,f,c='alt')=>{const b=el('button',{type:'button',className:c,textContent:t});b.onclick=()=>f(b);return b},out=[];
-  const act=(b,f)=>{b.disabled=true;f().then(()=>show('home'),e=>{b.disabled=false;$('rMsg').textContent=say(e)})};
+  const act=(b,f,t)=>during(b,async()=>{try{await f();toast(t);show('home')}catch(e){$('rMsg').textContent=say(e)}});
   if(p.mine){
-    if(p.status==='held')out.push(B('Put it up now',b=>act(b,()=>rpc('ready',{photo:p.id,hold:false})),''));
-    out.push(B('Delete',b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}act(b,()=>store.remove(p))},'link'));
+    if(p.status==='held')out.push(B('Put it up now',b=>act(b,()=>rpc('ready',{photo:p.id,hold:false}),me?.admin?'It\'s in the game now.':'Sent. It\'ll appear once it\'s been checked.'),''));
+    out.push(B('Delete',b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}act(b,()=>store.remove(p),'Photo deleted.')},'link'));
   }else{
     const next=[...photos.filter(x=>!x.done),...PRACTICE.filter(x=>!(x.id in done))].find(x=>x.id!==p.id);
     out.push(next?B('Next street',()=>open(next),''):B('All photos',()=>show('home'),''));
-    out.push(B('Copy my score',async()=>{const t=`这是哪条街 Which Street: I scored ${st.score}/100. ${location.origin+location.pathname}`;try{await navigator.clipboard.writeText(t);$('rMsg').textContent='Copied.'}catch{$('rMsg').textContent=t}}));
+    out.push(B('Copy my score',async()=>{const t=`这是哪条街 Which Street: I scored ${st.score}/100. ${location.origin+location.pathname}`;try{await navigator.clipboard.writeText(t);toast('Copied. Paste it to a friend.')}catch{$('rMsg').textContent=t}}));
     if(!p.practice)out.push(B('Report this photo',async b=>{b.disabled=true;try{await rpc('report',{photo:p.id});$('rMsg').textContent='Thank you. It will be looked at.'}catch(e){b.disabled=false;$('rMsg').textContent=say(e)}},'link'));
   }
   $('rBtns').replaceChildren(...out)}
@@ -373,24 +386,29 @@ async function load(f){if(!f)return;$('addMsg').textContent='';
     c.getContext('2d').drawImage(bmp,0,0,c.width,c.height); /* redrawing drops EXIF, including GPS */
     let blob;for(const q of [.8,.65,.5,.35]){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&blob.size<7e5)break}if(!blob)throw 0;
     if(pic)URL.revokeObjectURL(pic.url);pic={blob,w:c.width,h:c.height,fx:.5,fy:.5,url:URL.createObjectURL(blob)};
-    $('preview').src=pic.url;$('pick').style.aspectRatio=pic.w/pic.h;$('pick').style.maxWidth=`calc(${pic.w/pic.h} * 56vh)`;$('pick').hidden=$('pickHelp').hidden=false;ring()
-  }catch{$('addMsg').textContent="That file can't be opened as a photo. Try a JPEG or PNG."}}
+    $('preview').src=pic.url;$('pick').style.aspectRatio=pic.w/pic.h;$('pick').style.maxWidth=`calc(${pic.w/pic.h} * 56vh)`;$('pick').hidden=$('pickHelp').hidden=false;$('ePhoto').textContent='';ring()
+  }catch{$('ePhoto').textContent="That file can't be opened as a photo. Try a JPEG or PNG."}}
 const ring=()=>{$('ring').style.left=pic.fx*100+'%';$('ring').style.top=pic.fy*100+'%'};
 for(const i of ['cam','gal'])$(i).onchange=e=>{load(e.target.files[0]);e.target.value=''};
 $('pick').onclick=e=>{const r=$('preview').getBoundingClientRect(),cl=v=>Math.min(1,Math.max(0,v));pic.fx=cl((e.clientX-r.left)/r.width);pic.fy=cl((e.clientY-r.top)/r.height);ring()};
 $('form').onsubmit=async e=>{e.preventDefault();
-  if(!pic){$('addMsg').textContent='Add a photo first.';return}
-  const street=$('aStreet').value.trim(),city=$('aCity').value.trim();if(!street||!city){$('addMsg').textContent='Fill in the street and the city.';return}
-  $('save').disabled=true;$('addMsg').textContent='Saving…';
-  try{await store.add({street,city,clue:$('aClue').value.trim(),w:pic.w,h:pic.h,fx:pic.fx,fy:pic.fy},pic.blob,$('wHold').checked);
-    $('form').reset();pic=null;$('pick').hidden=$('pickHelp').hidden=true;$('addMsg').textContent='';show('home')
+  const street=$('aStreet').value.trim(),city=$('aCity').value.trim();
+  $('ePhoto').textContent=pic?'':'Add a photo first.';
+  for(const [i,v,t] of [['Street',street,'Write the street, so people can guess it.'],['City',city,'Write the city.']]){$('e'+i).textContent=v?'':t;$('a'+i).setAttribute('aria-invalid',!v)}
+  if(!pic||!street||!city){(!pic?$('cam'):!street?$('aStreet'):$('aCity')).focus();return}
+  $('save').disabled=true;$('save').setAttribute('aria-busy','true');$('addMsg').textContent='Saving…';
+  try{const how=await store.add({street,city,clue:$('aClue').value.trim(),w:pic.w,h:pic.h,fx:pic.fx,fy:pic.fy},pic.blob,$('wHold').checked);
+    $('form').reset();pic=null;$('pick').hidden=$('pickHelp').hidden=true;$('addMsg').textContent='';toast({held:'Saved. Only you can see it for now.',pending:'Thank you! It\'ll appear once it\'s been checked.',live:'It\'s in the game now.'}[how]||'Saved.');show('home')
   }catch(err){$('addMsg').textContent=say(err,"It didn't save. Your photo is still here, so try again.")}
-  $('save').disabled=false};
+  $('save').disabled=false;$('save').removeAttribute('aria-busy')};
+for(const i of ['Street','City'])$('a'+i).oninput=e=>{if(e.target.value.trim()){$('e'+i).textContent='';e.target.setAttribute('aria-invalid',false)}};
+$('pick').onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!pic)return;e.preventDefault();const cl=v=>Math.min(1,Math.max(0,v));pic.fx=cl(pic.fx+d[0]*.05);pic.fy=cl(pic.fy+d[1]*.05);ring()};
 
 /* ---------- start ---------- */
-$('toAdd').hidden=false;$('toAdd').onclick=async()=>{if(await join()){$('wait').hidden=!!me.admin;show('add')}};
+$('go').onclick=()=>{const n=[...photos.filter(p=>!p.done),...PRACTICE.filter(p=>!(p.id in done))][0];if(n)return open(n);toast("You've seen every street here. Add one of yours?");$('others').scrollIntoView({block:'center'})};
+$('toAdd').onclick=async()=>{if(await join()){$('wait').hidden=!!me.admin;show('add')}};
 $('another').onclick=()=>{idea=(idea+1)%IDEAS.length;showIdea()};
-for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>{cur=null;show('home')};
+for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>{show('home')};
 addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)refresh()});
 showIdea();home();
 /* a one-time link of the form #review-CODE lets the owner check new photos */
